@@ -1,0 +1,17 @@
+{
+  "name": "arms-community-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The ARMS community website, built with plain HTML, CSS, and JavaScript.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node --check script.js && node --check scripts/serve.mjs && node --check scripts/build.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.63.0"
+  }
+}

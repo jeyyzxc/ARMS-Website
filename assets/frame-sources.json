@@ -1,0 +1,37 @@
+{
+  "source": "C:/Users/jerom/Downloads/ARMS.mp4",
+  "frames": [
+    {
+      "name": "hero-classroom-group.jpg",
+      "seconds": 2.45
+    },
+    {
+      "name": "gallery-campus-lineup.jpg",
+      "seconds": 4.25
+    },
+    {
+      "name": "gallery-friendship.jpg",
+      "seconds": 6.7
+    },
+    {
+      "name": "gallery-courtyard.jpg",
+      "seconds": 8.7
+    },
+    {
+      "name": "gallery-teamwork.jpg",
+      "seconds": 10.1
+    },
+    {
+      "name": "gallery-flag-team.jpg",
+      "seconds": 15.65
+    },
+    {
+      "name": "gallery-clinic-service.jpg",
+      "seconds": 16.55
+    },
+    {
+      "name": "gallery-clinic-friends.jpg",
+      "seconds": 18.45
+    }
+  ]
+}
