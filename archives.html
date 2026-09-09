@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5b4808"><meta name="description" content="Browse past and planned ARMS activities and open their details.">
+  <title>ARMS | Archives</title><link rel="icon" href="assets/arms-logo-transparent.png" type="image/png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pages.css">
+  <script src="data.js" defer></script><script src="pages.js" defer></script><script src="carmy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="icon-up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M9 12h11M4 17h16"/></symbol><symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol><symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol></svg>
+  <header class="site-header" id="home">
+    <div class="header-inner">
+      <a class="wordmark" href="index.html" aria-label="ARMS home" style="visibility:hidden; pointer-events:none;"><strong>ARMS</strong><span class="wordmark-sub">PUP SAN PEDRO CAMPUS</span></a>
+      <a class="crest" href="index.html" aria-label="ARMS — back to home"><img src="assets/arms-logo-transparent.png" alt="ARMS gold eagle crest" width="126" height="86" fetchpriority="high"></a>
+      <div class="header-actions">
+        <div class="header-search" role="search">
+          <label class="header-search-field" for="site-search"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="site-search" type="search" placeholder="Search..." aria-label="Search the website" aria-controls="search-panel" autocomplete="off" maxlength="120" spellcheck="false"></label>
+          <div class="header-search-panel" id="search-panel" hidden><p id="search-status" class="search-status" role="status" aria-live="polite"></p><div class="search-results" id="search-results"></div></div>
+        </div>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="main-nav"><span>Menu</span><svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg></button>
+      </div>
+      <nav id="main-nav" class="main-nav" aria-label="Main navigation" hidden>
+        <span class="nav-eyebrow">FIND YOUR WAY</span>
+        <a href="index.html">Home <span>01</span></a>
+        <a href="about.html">About <span>02</span></a>
+        <a href="events.html">Events <span>03</span></a>
+        <a href="archives.html" aria-current="page">Archives <span>04</span></a>
+        <a href="faq.html">FAQ <span>05</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="inner-page" id="main">
+    <section class="page-hero archive-hero"><img src="assets/core-hero-03.jpg" alt="ARMS members celebrating a shared campus milestone" width="1600" height="900"><div class="page-hero-content container"><p class="page-kicker">Stories worth revisiting</p><h1>The ARMS <em>archive.</em></h1><p class="page-hero-copy">Open a year, revisit the people and moments, and keep the memories that matter close.</p></div><p class="page-breadcrumb"><a href="index.html">Home</a><span>/</span>Archives</p></section>
+        <div class="section-wave wave-hero-to-archive" aria-hidden="true">
+      <svg viewBox="0 0 1440 84" preserveAspectRatio="none" focusable="false">
+        <path class="section-wave-fill" d="M0 24C190 73 379 2 620 23C859 44 1055 4 1440 35V84H0Z"></path>
+        <path class="section-wave-line" d="M0 24C190 73 379 2 620 23C859 44 1055 4 1440 35"></path>
+      </svg>
+    </div><section class="archive-library page-section">
+      <div class="container archive-collections-view" id="archive-collections-view">
+        <div class="archive-library-heading"><div class="section-intro"><p class="eyebrow"><span></span> PHOTO COLLECTIONS</p><h2>Moments, organized by year.</h2><p>Select a year to open its collection. Every folder leads to a clean, Pinterest-style gallery made for browsing.</p></div><p class="archive-library-count" id="archive-library-count"></p></div>
+        <div class="archive-collection-grid" id="archive-collection-grid"></div>
+      </div>
+      <div class="container archive-gallery-view" id="archive-gallery-view" hidden>
+        <div class="archive-gallery-toolbar"><button class="archive-back" type="button" data-archive-back><svg class="icon"><use href="#icon-chevron-left"/></svg> All years</button><div><p class="eyebrow"><span></span> SELECTED COLLECTION</p><h2 id="archive-gallery-title" tabindex="-1"></h2><p id="archive-gallery-description"></p></div><p class="archive-gallery-count" id="archive-gallery-count" aria-live="polite"></p></div>
+        <div class="archive-masonry" id="archive-masonry"></div>
+      </div>
+    </section>
+        <div class="section-wave wave-to-archive-note wave-reverse" aria-hidden="true">
+      <svg viewBox="0 0 1440 84" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="archive-note-wave-fill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#15190f"></stop>
+            <stop offset="58%" stop-color="#3e3817"></stop>
+            <stop offset="100%" stop-color="#866b16"></stop>
+          </linearGradient>
+        </defs>
+        <path class="section-wave-fill" d="M0 24C190 73 379 2 620 23C859 44 1055 4 1440 35V84H0Z"></path>
+        <path class="section-wave-line" d="M0 24C190 73 379 2 620 23C859 44 1055 4 1440 35"></path>
+      </svg>
+    </div><section class="archive-note-section"><div class="container"><div class="archive-note"><span>THE LIVING ARCHIVE</span><p>Heart the photographs you love. Your choices stay saved in this browser for your next visit.</p><a href="mailto:pupspc.arms@gmail.com?subject=ARMS%20archive%20photo">Share an archive update <svg class="icon"><use href="#icon-arrow"/></svg></a></div></div></section>
+    <div class="section-wave wave-to-footer wave-dark-to-footer" aria-hidden="true">
+      <svg viewBox="0 0 1440 84" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="footer-wave-fill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#130f02"></stop>
+            <stop offset="52%" stop-color="#57460b"></stop>
+            <stop offset="100%" stop-color="#9c7d15"></stop>
+          </linearGradient>
+        </defs>
+        <path class="section-wave-fill" d="M0 24C190 73 379 2 620 23C859 44 1055 4 1440 35V84H0Z"></path>
+        <path class="section-wave-line" d="M0 24C190 73 379 2 620 23C859 44 1055 4 1440 35"></path>
+      </svg>
+    </div>  </main>
+  <footer class="site-footer" id="contact">
+    <div class="footer-main container">
+      <div class="footer-brand"><img src="assets/arms-logo-transparent.png" alt="ARMS crest" width="82" height="62" loading="lazy"><div><p>AUTHORIZED REGIMENTS OF<br>MARSHALS AT SERVICE</p><span>Service to others is a privilege and an honor.</span></div></div>
+      <div class="footer-column"><h2>Explore</h2><a href="index.html">Home</a><a href="events.html">Events</a><a href="archives.html">Archives</a></div>
+      <div class="footer-column"><h2>Contact Us</h2><a href="tel:+639667942820">Tel: 0966 794 2820</a><a href="mailto:pupspc.arms@gmail.com">pupspc.arms@gmail.com</a></div>
+      <div class="footer-column footer-connect"><h2>Connect With Us</h2><div class="footer-socials"><a class="footer-social facebook-social" href="https://www.facebook.com/PUPSPCARMS/" target="_blank" rel="noopener noreferrer" aria-label="ARMS on Facebook"><img src="assets/facebook-f.svg" alt="" width="13" height="23"></a><span class="footer-social discord-social" role="img" aria-label="Discord link unavailable" title="Discord link not provided"><img src="assets/discord.svg" alt="" width="26" height="20"></span></div></div>
+    </div>
+    <div class="footer-bottom"><div class="footer-bottom-inner container"><p>© <span id="copyright-year">2026</span> ARMS. All rights reserved.</p><div><a href="faq.html">FAQ</a><a href="about.html">About</a></div></div></div>
+  </footer>
+  <dialog class="content-dialog" id="content-dialog" aria-labelledby="dialog-title"><div class="dialog-topline"><span class="eyebrow">ACTIVITY RECORD</span><button class="icon-button" type="button" data-close aria-label="Close dialog"><svg class="icon"><use href="#icon-close"/></svg></button></div><div id="dialog-content"></div></dialog>
+  <dialog class="archive-lightbox" id="archive-lightbox" aria-labelledby="archive-lightbox-title"><div class="archive-lightbox-stage" data-lightbox-backdrop><button class="archive-lightbox-close" type="button" data-close aria-label="Close enlarged photo"><svg class="icon"><use href="#icon-close"/></svg></button><button class="archive-lightbox-nav archive-lightbox-prev" type="button" data-archive-step="-1" aria-label="Previous archive photo"><svg class="icon"><use href="#icon-chevron-left"/></svg></button><figure class="archive-lightbox-figure"><img id="archive-lightbox-image" src="assets/core-hero-01.jpg" alt=""><figcaption><div><p id="archive-lightbox-year"></p><h2 id="archive-lightbox-title"></h2><p id="archive-lightbox-caption"></p></div><span class="archive-lightbox-counter" id="archive-lightbox-counter"></span></figcaption></figure><button class="archive-lightbox-nav archive-lightbox-next" type="button" data-archive-step="1" aria-label="Next archive photo"><svg class="icon"><use href="#icon-chevron-right"/></svg></button></div></dialog>
+</body></html>

@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { events, archiveExtras, moments, faqs } = window.ARMS_DATA;
+  const { events, archiveExtras, archiveCollections, moments, faqs } = window.ARMS_DATA;
   const allEvents = [...events, ...archiveExtras];
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -9,10 +9,42 @@
   const menu = $('#main-nav');
   const menuToggle = $('.menu-toggle');
   const contentDialog = $('#content-dialog');
-  const searchDialog = $('#search-dialog');
+  const searchInput = $('#site-search');
+  const searchPanel = $('#search-panel');
   const galleryDialog = $('#gallery-dialog');
   let galleryIndex = 0;
   let lastTrigger = null;
+
+  function initializeHeroSlideshow() {
+    const slideshow = $('.hero-slideshow');
+    if (!slideshow) return;
+    const originalOrder = $$('.hero-slide',slideshow);
+    const slides = [...originalOrder];
+    for (let index = slides.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [slides[index],slides[randomIndex]] = [slides[randomIndex],slides[index]];
+    }
+    if (slides.every((slide,index) => slide === originalOrder[index])) slides.push(slides.shift());
+    slides.forEach((slide) => {
+      slide.classList.remove('is-active','is-exiting');
+      slideshow.append(slide);
+    });
+    let currentIndex = 0;
+    slides[currentIndex].classList.add('is-active');
+    slideshow.dataset.currentSlide = String(currentIndex);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    window.setInterval(() => {
+      if (document.hidden) return;
+      const outgoing = slides[currentIndex];
+      currentIndex = (currentIndex + 1) % slides.length;
+      const incoming = slides[currentIndex];
+      incoming.classList.add('is-active');
+      outgoing.classList.remove('is-active');
+      outgoing.classList.add('is-exiting');
+      slideshow.dataset.currentSlide = String(currentIndex);
+      window.setTimeout(() => outgoing.classList.remove('is-exiting'),1050);
+    },5500);
+  }
 
   function setMenu(open, restoreFocus = false) {
     menu.hidden = !open;
@@ -110,60 +142,67 @@
   }
 
   const searchIndex = [
-    { title: 'Who we are', category: 'About ARMS', keywords: 'about mission family community service marshals organization', type: 'section', target: 'about' },
-    { title: 'Featured events', category: 'Activities', keywords: 'events training outreach activities calendar', type: 'section', target: 'events' },
+    { title: 'Who we are', category: 'About ARMS', keywords: 'about mission family community service marshals organization', type: 'page', target: 'about.html' },
+    { title: 'Featured events', category: 'Activities', keywords: 'events training outreach activities calendar', type: 'page', target: 'events.html' },
     { title: 'ARMS moments', category: 'Photo gallery', keywords: 'photo gallery pictures images memories', type: 'section', target: 'moments' },
     { title: 'Contact ARMS', category: 'Get in touch', keywords: 'contact email phone telephone facebook social join membership recruitment assistance', type: 'section', target: 'contact' },
-    { title: 'Frequently asked questions', category: 'FAQ', keywords: 'faq help join recruitment assistance requirements urgent', type: 'faq' },
-    { title: 'The ARMS archive', category: 'Past and planned activities', keywords: 'archives past history plans schedule', type: 'archives' },
+    { title: 'Frequently asked questions', category: 'FAQ', keywords: 'faq help join recruitment assistance requirements urgent', type: 'page', target: 'faq.html' },
+    { title: 'The ARMS archive', category: 'Past and planned activities', keywords: 'archives past history plans schedule', type: 'page', target: 'archives.html' },
     ...allEvents.map((event) => ({ title: event.title, category: `${event.category} · ${event.timing}`, keywords: `${event.description} ${event.note || ''}`, type: 'event', target: event.id })),
-    ...moments.map((moment, index) => ({ title: moment.title, category: 'Photo · ARMS moments', keywords: `${moment.alt} ${moment.caption}`, type: 'photo', target: index }))
+    ...moments.map((moment, index) => ({ title: moment.title, category: 'Photo · ARMS moments', keywords: `${moment.alt} ${moment.caption}`, type: 'photo', target: index })),
+    ...archiveCollections.map((collection) => ({ title: `${collection.year} · ${collection.title}`, category: 'Archive photo collection', keywords: `${collection.description} ${collection.photos.map((photo) => `${photo.title} ${photo.caption}`).join(' ')}`, type: 'page', target: `archives.html#collection-${collection.year}` }))
   ];
 
   function updateSearch() {
-    const query = $('#site-search').value.trim().toLocaleLowerCase();
+    const typedQuery = searchInput.value.trim();
+    const query = typedQuery.toLocaleLowerCase();
+    if (!query) {
+      searchPanel.hidden = true;
+      $('#search-status').textContent = '';
+      $('#search-results').innerHTML = '';
+      return;
+    }
     const terms = query.split(/\s+/).filter(Boolean);
     const matches = searchIndex.map((entry,index) => ({...entry,index})).filter((entry) => terms.every((term) => `${entry.title} ${entry.category} ${entry.keywords}`.toLocaleLowerCase().includes(term)));
-    const displayed = query ? matches : matches.slice(0,6);
-    $('#search-status').textContent = query ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${$('#site-search').value.trim()}”` : 'EXPLORE THE WEBSITE';
-    $('#search-results').innerHTML = displayed.length ? displayed.map((entry) => `<button class="search-result" type="button" data-result="${entry.index}"><div><strong>${escapeHTML(entry.title)}</strong><span>${escapeHTML(entry.category)}</span></div>${icon('arrow')}</button>`).join('') : '<div class="empty-state"><strong>No matches just yet.</strong><p>Try “training”, “outreach”, “join”, or “contact”.</p></div>';
+    $('#search-status').textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${typedQuery}”`;
+    $('#search-results').innerHTML = matches.length ? matches.map((entry) => `<button class="search-result" type="button" data-result="${entry.index}"><div><strong>${escapeHTML(entry.title)}</strong><span>${escapeHTML(entry.category)}</span></div>${icon('arrow')}</button>`).join('') : '<div class="empty-state"><strong>No matching content.</strong><p>Try another word or phrase.</p></div>';
+    searchPanel.hidden = false;
   }
 
-  function showSearch(trigger) {
-    $('#site-search').value = '';
-    updateSearch();
-    openDialog(searchDialog, trigger);
-    $('#site-search').focus();
+  function closeSearch() {
+    searchPanel.hidden = true;
   }
 
   function openSearchResult(index, trigger) {
     const result = searchIndex[index];
     if (!result) return;
-    if (result.type === 'section') {
+    closeSearch();
+    if (result.type === 'page') {
+      window.location.href = result.target;
+    } else if (result.type === 'section') {
       const section = document.getElementById(result.target);
       section.setAttribute('tabindex','-1');
       lastTrigger = section;
-      closeDialog(searchDialog);
       section.focus({preventScroll:true});
       section.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
       history.replaceState(null,'',`#${result.target}`);
-    } else if (result.type === 'event') showEvent(result.target, trigger);
-    else if (result.type === 'photo') showGallery(result.target, trigger);
-    else if (result.type === 'faq') showFAQ(trigger);
-    else showArchives(trigger);
+    } else if (result.type === 'event') showEvent(result.target, searchInput);
+    else if (result.type === 'photo') showGallery(result.target, searchInput);
+    else if (result.type === 'faq') showFAQ(searchInput);
+    else showArchives(searchInput);
   }
 
   menuToggle.addEventListener('click', () => setMenu(menu.hidden));
   document.addEventListener('click', (event) => {
     const trigger = event.target.closest('button, a');
-    if (trigger?.dataset.open === 'search') showSearch(trigger);
-    else if (trigger?.dataset.open === 'faq') showFAQ(trigger);
+    if (trigger?.dataset.open === 'faq') showFAQ(trigger);
     else if (trigger?.dataset.open === 'archives') showArchives(trigger);
     else if (trigger?.hasAttribute('data-close')) closeDialog(trigger.closest('dialog'));
     else if (trigger?.dataset.event) showEvent(trigger.dataset.event, trigger);
     else if (trigger?.hasAttribute('data-photo')) showGallery(Number(trigger.dataset.photo), trigger);
     else if (trigger?.dataset.filter) filterArchives(trigger.dataset.filter);
     else if (trigger?.hasAttribute('data-result')) openSearchResult(Number(trigger.dataset.result), trigger);
+    if (!event.target.closest('.header-search')) closeSearch();
     if (!menu.hidden && !menu.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
     if (trigger?.matches('#main-nav a')) setMenu(false);
   });
@@ -189,19 +228,36 @@
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }
     if (event.key === 'Escape' && !menu.hidden) setMenu(false,true);
+    if (event.key === 'Escape' && !searchPanel.hidden) {
+      event.preventDefault();
+      closeSearch();
+      searchInput.focus();
+    }
+    if (event.target.matches('.search-result') && ['ArrowDown','ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      const results = $$('.search-result',searchPanel);
+      const index = results.indexOf(event.target);
+      if (event.key === 'ArrowDown') results[index + 1]?.focus();
+      else if (index > 0) results[index - 1].focus();
+      else searchInput.focus();
+    }
     if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest('input, textarea, [contenteditable="true"]') && !$('dialog[open]')) {
       event.preventDefault();
-      showSearch(document.activeElement);
+      setMenu(false);
+      searchInput.focus();
     }
     if (galleryDialog.open && ['ArrowRight','ArrowLeft'].includes(event.key)) {
       event.preventDefault();
       stepGallery(event.key === 'ArrowRight' ? 1 : -1);
     }
   });
-  $('#site-search').addEventListener('input', updateSearch);
-  $('#site-search').addEventListener('keydown', (event) => {
+  searchInput.addEventListener('input', updateSearch);
+  searchInput.addEventListener('focus', () => { if (searchInput.value.trim()) updateSearch(); });
+  searchInput.addEventListener('click', () => { if (searchInput.value.trim()) updateSearch(); });
+  searchInput.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') { event.preventDefault(); $('.search-result')?.focus(); }
     if (event.key === 'Enter') { event.preventDefault(); $('.search-result')?.click(); }
+    if (event.key === 'Escape') { event.preventDefault(); closeSearch(); }
   });
   $('.gallery-prev').addEventListener('click', () => stepGallery(-1));
   $('.gallery-next').addEventListener('click', () => stepGallery(1));
@@ -215,6 +271,7 @@
   }, {passive:true});
 
   $('#copyright-year').textContent = String(new Date().getFullYear());
+  initializeHeroSlideshow();
   renderEvents();
   renderMoments();
 })();
